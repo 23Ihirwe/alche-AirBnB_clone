@@ -48,6 +48,24 @@ class TestBaseModel(unittest.TestCase):
         self.assertEqual(d["created_at"], model.created_at.isoformat())
         self.assertEqual(d["updated_at"], model.updated_at.isoformat())
 
+    def test_init_from_kwargs(self):
+        """Test recreating a BaseModel instance from a dictionary."""
+        model = BaseModel()
+        model.name = "Holberton"
+        model.my_number = 98
+        model_json = model.to_dict()
+
+        new_model = BaseModel(**model_json)
+        self.assertEqual(new_model.id, model.id)
+        self.assertEqual(new_model.name, "Holberton")
+        self.assertEqual(new_model.my_number, 98)
+        self.assertEqual(new_model.created_at, model.created_at)
+        self.assertEqual(new_model.updated_at, model.updated_at)
+        self.assertIsInstance(new_model.created_at, datetime)
+        self.assertIsInstance(new_model.updated_at, datetime)
+        self.assertIsNot(model, new_model)
+        self.assertNotIn("__class__", new_model.__dict__)
+
 
 if __name__ == "__main__":
     unittest.main()
