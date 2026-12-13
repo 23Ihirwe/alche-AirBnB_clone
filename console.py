@@ -1,21 +1,32 @@
 #!/usr/bin/python3
-"""Entry point of the AirBnB command interpreter."""
+"""Entry point of the command interpreter for the AirBnB clone."""
 import cmd
 import shlex
 from models import storage
 from models.base_model import BaseModel
+from models.user import User
+from models.state import State
+from models.city import City
+from models.amenity import Amenity
+from models.place import Place
+from models.review import Review
 
 
 class HBNBCommand(cmd.Cmd):
-    """Command interpreter for managing AirBnB objects."""
-
+    """Command interpreter class for managing AirBnB objects."""
     prompt = "(hbnb) "
     __classes = {
-        "BaseModel": BaseModel
+        "BaseModel": BaseModel,
+        "User": User,
+        "State": State,
+        "City": City,
+        "Amenity": Amenity,
+        "Place": Place,
+        "Review": Review
     }
 
     def emptyline(self):
-        """Do nothing upon receiving an empty line."""
+        """Do nothing when an empty line is entered."""
         pass
 
     def do_quit(self, arg):
@@ -23,12 +34,12 @@ class HBNBCommand(cmd.Cmd):
         return True
 
     def do_EOF(self, arg):
-        """EOF signal to exit the program."""
+        """EOF command to exit the program."""
         print("")
         return True
 
     def do_create(self, arg):
-        """Create a new instance of a class, save it, and print its id."""
+        """Creates a new instance of a class, saves it, and prints the id."""
         args = shlex.split(arg)
         if not args:
             print("** class name missing **")
@@ -36,12 +47,12 @@ class HBNBCommand(cmd.Cmd):
         if args[0] not in HBNBCommand.__classes:
             print("** class doesn't exist **")
             return
-        new_instance = HBNBCommand.__classes[args[0]]()
-        new_instance.save()
-        print(new_instance.id)
+        new_obj = HBNBCommand.__classes[args[0]]()
+        new_obj.save()
+        print(new_obj.id)
 
     def do_show(self, arg):
-        """Print the string representation of an instance."""
+        """Prints the string representation of an instance."""
         args = shlex.split(arg)
         if not args:
             print("** class name missing **")
@@ -53,14 +64,14 @@ class HBNBCommand(cmd.Cmd):
             print("** instance id missing **")
             return
         key = "{}.{}".format(args[0], args[1])
-        objects = storage.all()
-        if key not in objects:
+        all_objs = storage.all()
+        if key not in all_objs:
             print("** no instance found **")
             return
-        print(objects[key])
+        print(all_objs[key])
 
     def do_destroy(self, arg):
-        """Delete an instance based on the class name and id."""
+        """Deletes an instance based on the class name and id."""
         args = shlex.split(arg)
         if not args:
             print("** class name missing **")
@@ -72,28 +83,28 @@ class HBNBCommand(cmd.Cmd):
             print("** instance id missing **")
             return
         key = "{}.{}".format(args[0], args[1])
-        objects = storage.all()
-        if key not in objects:
+        all_objs = storage.all()
+        if key not in all_objs:
             print("** no instance found **")
             return
-        del objects[key]
+        del all_objs[key]
         storage.save()
 
     def do_all(self, arg):
-        """Print all string representations of instances."""
+        """Prints all string representations of instances."""
         args = shlex.split(arg)
-        objects = storage.all()
+        all_objs = storage.all()
         if args and args[0] not in HBNBCommand.__classes:
             print("** class doesn't exist **")
             return
         result = []
-        for obj in objects.values():
-            if not args or obj.__class__.__name__ == args[0]:
+        for obj in all_objs.values():
+            if not args or type(obj).__name__ == args[0]:
                 result.append(str(obj))
         print(result)
 
     def do_update(self, arg):
-        """Update an instance based on the class name and id."""
+        """Updates an instance by adding or updating a single attribute."""
         args = shlex.split(arg)
         if not args:
             print("** class name missing **")
@@ -105,8 +116,8 @@ class HBNBCommand(cmd.Cmd):
             print("** instance id missing **")
             return
         key = "{}.{}".format(args[0], args[1])
-        objects = storage.all()
-        if key not in objects:
+        all_objs = storage.all()
+        if key not in all_objs:
             print("** no instance found **")
             return
         if len(args) < 3:
@@ -116,11 +127,9 @@ class HBNBCommand(cmd.Cmd):
             print("** value missing **")
             return
 
-        obj = objects[key]
+        obj = all_objs[key]
         attr_name = args[2]
         attr_val = args[3]
-        if attr_name in ("id", "created_at", "updated_at"):
-            return
 
         if hasattr(obj, attr_name):
             attr_type = type(getattr(obj, attr_name))
@@ -129,9 +138,9 @@ class HBNBCommand(cmd.Cmd):
             except (ValueError, TypeError):
                 pass
         else:
-            try:
+            if attr_val.isdigit():
                 attr_val = int(attr_val)
-            except ValueError:
+            else:
                 try:
                     attr_val = float(attr_val)
                 except ValueError:
