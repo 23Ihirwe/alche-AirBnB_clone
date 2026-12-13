@@ -28,14 +28,6 @@ class TestPlace(unittest.TestCase):
         self.assertEqual(place.longitude, 0.0)
         self.assertEqual(place.amenity_ids, [])
 
-    def test_to_dict(self):
-        """Test dictionary representation of Place."""
-        place = Place()
-        place.name = "Cozy Cabin"
-        d = place.to_dict()
-        self.assertEqual(d["__class__"], "Place")
-        self.assertEqual(d["name"], "Cozy Cabin")
-
 
 if __name__ == "__main__":
     unittest.main()

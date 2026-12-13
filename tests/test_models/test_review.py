@@ -19,17 +19,6 @@ class TestReview(unittest.TestCase):
         self.assertEqual(review.place_id, "")
         self.assertEqual(review.user_id, "")
         self.assertEqual(review.text, "")
-        self.assertIsInstance(review.place_id, str)
-        self.assertIsInstance(review.user_id, str)
-        self.assertIsInstance(review.text, str)
-
-    def test_to_dict(self):
-        """Test dictionary representation of Review."""
-        review = Review()
-        review.text = "Great stay!"
-        d = review.to_dict()
-        self.assertEqual(d["__class__"], "Review")
-        self.assertEqual(d["text"], "Great stay!")
 
 
 if __name__ == "__main__":

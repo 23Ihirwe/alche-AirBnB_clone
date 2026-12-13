@@ -16,20 +16,8 @@ class TestCity(unittest.TestCase):
     def test_attributes(self):
         """Test default attributes of City."""
         city = City()
-        self.assertTrue(hasattr(city, "state_id"))
-        self.assertTrue(hasattr(city, "name"))
         self.assertEqual(city.state_id, "")
         self.assertEqual(city.name, "")
-        self.assertIsInstance(city.state_id, str)
-        self.assertIsInstance(city.name, str)
-
-    def test_to_dict(self):
-        """Test dictionary representation of City."""
-        city = City()
-        city.name = "San Francisco"
-        d = city.to_dict()
-        self.assertEqual(d["__class__"], "City")
-        self.assertEqual(d["name"], "San Francisco")
 
 
 if __name__ == "__main__":

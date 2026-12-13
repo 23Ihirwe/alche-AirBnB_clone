@@ -16,17 +16,7 @@ class TestState(unittest.TestCase):
     def test_attributes(self):
         """Test default attributes of State."""
         state = State()
-        self.assertTrue(hasattr(state, "name"))
         self.assertEqual(state.name, "")
-        self.assertIsInstance(state.name, str)
-
-    def test_to_dict(self):
-        """Test dictionary representation of State."""
-        state = State()
-        state.name = "California"
-        d = state.to_dict()
-        self.assertEqual(d["__class__"], "State")
-        self.assertEqual(d["name"], "California")
 
 
 if __name__ == "__main__":

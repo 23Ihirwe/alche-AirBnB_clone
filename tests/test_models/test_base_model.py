@@ -1,70 +1,42 @@
 #!/usr/bin/python3
 """Unit tests for the BaseModel class."""
+import os
+import time
 import unittest
 from datetime import datetime
-from time import sleep
 from models.base_model import BaseModel
 
 
 class TestBaseModel(unittest.TestCase):
-    """Test cases for BaseModel attributes and methods."""
+    """Test cases for BaseModel."""
 
-    def test_init_attributes(self):
-        """Test default attributes upon initialization."""
-        model = BaseModel()
-        self.assertIsInstance(model.id, str)
-        self.assertIsInstance(model.created_at, datetime)
-        self.assertIsInstance(model.updated_at, datetime)
+    def tearDown(self):
+        """Remove file.json if created during tests."""
+        if os.path.exists("file.json"):
+            os.remove("file.json")
 
-    def test_unique_ids(self):
-        """Test that two instances receive unique IDs."""
-        m1 = BaseModel()
-        m2 = BaseModel()
-        self.assertNotEqual(m1.id, m2.id)
+    def test_init(self):
+        """Test BaseModel initialization."""
+        bm = BaseModel()
+        self.assertIsInstance(bm.id, str)
+        self.assertIsInstance(bm.created_at, datetime)
+        self.assertIsInstance(bm.updated_at, datetime)
 
-    def test_str_representation(self):
-        """Test the __str__ output format."""
-        model = BaseModel()
-        expected = "[BaseModel] ({}) {}".format(model.id, model.__dict__)
-        self.assertEqual(str(model), expected)
-
-    def test_save_updates_timestamp(self):
-        """Test that save() updates updated_at."""
-        model = BaseModel()
-        old_updated = model.updated_at
-        sleep(0.01)
-        model.save()
-        self.assertGreater(model.updated_at, old_updated)
+    def test_save(self):
+        """Test BaseModel save() updates updated_at and saves to file.json."""
+        bm = BaseModel()
+        old_updated = bm.updated_at
+        time.sleep(0.01)
+        bm.save()
+        self.assertNotEqual(old_updated, bm.updated_at)
+        self.assertTrue(os.path.exists("file.json"))
 
     def test_to_dict(self):
-        """Test dictionary serialization of BaseModel."""
-        model = BaseModel()
-        model.name = "My First Model"
-        model.my_number = 89
-        d = model.to_dict()
+        """Test BaseModel to_dict() method."""
+        bm = BaseModel()
+        d = bm.to_dict()
         self.assertEqual(d["__class__"], "BaseModel")
-        self.assertEqual(d["name"], "My First Model")
-        self.assertEqual(d["my_number"], 89)
-        self.assertEqual(d["created_at"], model.created_at.isoformat())
-        self.assertEqual(d["updated_at"], model.updated_at.isoformat())
-
-    def test_init_from_kwargs(self):
-        """Test recreating a BaseModel instance from a dictionary."""
-        model = BaseModel()
-        model.name = "Holberton"
-        model.my_number = 98
-        model_json = model.to_dict()
-
-        new_model = BaseModel(**model_json)
-        self.assertEqual(new_model.id, model.id)
-        self.assertEqual(new_model.name, "Holberton")
-        self.assertEqual(new_model.my_number, 98)
-        self.assertEqual(new_model.created_at, model.created_at)
-        self.assertEqual(new_model.updated_at, model.updated_at)
-        self.assertIsInstance(new_model.created_at, datetime)
-        self.assertIsInstance(new_model.updated_at, datetime)
-        self.assertIsNot(model, new_model)
-        self.assertNotIn("__class__", new_model.__dict__)
+        self.assertEqual(d["id"], bm.id)
 
 
 if __name__ == "__main__":

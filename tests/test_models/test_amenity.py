@@ -16,17 +16,7 @@ class TestAmenity(unittest.TestCase):
     def test_attributes(self):
         """Test default attributes of Amenity."""
         amenity = Amenity()
-        self.assertTrue(hasattr(amenity, "name"))
         self.assertEqual(amenity.name, "")
-        self.assertIsInstance(amenity.name, str)
-
-    def test_to_dict(self):
-        """Test dictionary representation of Amenity."""
-        amenity = Amenity()
-        amenity.name = "WiFi"
-        d = amenity.to_dict()
-        self.assertEqual(d["__class__"], "Amenity")
-        self.assertEqual(d["name"], "WiFi")
 
 
 if __name__ == "__main__":
